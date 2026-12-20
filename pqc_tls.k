@@ -1,7 +1,7 @@
 namespace pqc_tls;
 
 import std;
-import .internal.core;
+import .internal.pqc_tls_core;
 
 struct KeyShareResult {
     ok:             bool  = false,
@@ -22,7 +22,7 @@ fn tls_diagnostic(rc: i64) -> const u8[:] {
 }
 
 fn encode_keyshare_header(group: i64, share_len: i64) -> u8[4] {
-    return core::encode_header(group, share_len);
+    return pqc_tls_core::encode_header(group, share_len);
 }
 
 // Parse wire KeyShareEntry header and negotiate with downgrade & length protection
@@ -30,25 +30,25 @@ fn negotiate_keyshare(header: const u8[:], is_server_share: bool, require_pqc: b
     if header.len != 4 {
         return KeyShareResult { ok: false, rc: 1, .. };
     }
-    let group = core::decode_u16_be(header[0], header[1]);
-    let offered_len = core::decode_u16_be(header[2], header[3]);
-    if !core::is_supported_group(group) {
+    let group = pqc_tls_core::decode_u16_be(header[0], header[1]);
+    let offered_len = pqc_tls_core::decode_u16_be(header[2], header[3]);
+    if !pqc_tls_core::is_supported_group(group) {
         return KeyShareResult { ok: false, rc: 2, selected_group: group, .. };
     }
-    if require_pqc && !core::is_hybrid_pqc(group) {
+    if require_pqc && !pqc_tls_core::is_hybrid_pqc(group) {
         return KeyShareResult { ok: false, rc: 3, selected_group: group, is_pqc: false, .. };
     }
-    let want_len = core::expected_share_len(group, is_server_share);
+    let want_len = pqc_tls_core::expected_share_len(group, is_server_share);
     if offered_len != want_len {
-        return KeyShareResult { ok: false, rc: 4, selected_group: group, expected_len: want_len, is_pqc: core::is_hybrid_pqc(group), .. };
+        return KeyShareResult { ok: false, rc: 4, selected_group: group, expected_len: want_len, is_pqc: pqc_tls_core::is_hybrid_pqc(group), .. };
     }
-    let enc = core::encode_header(group, offered_len);
+    let enc = pqc_tls_core::encode_header(group, offered_len);
     return KeyShareResult {
         ok:             true,
         rc:             0,
         selected_group: group,
         expected_len:   want_len,
         wire_header:    enc,
-        is_pqc:         core::is_hybrid_pqc(group),
+        is_pqc:         pqc_tls_core::is_hybrid_pqc(group),
     };
 }

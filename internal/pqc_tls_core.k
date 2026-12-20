@@ -1,4 +1,4 @@
-namespace core;
+namespace pqc_tls_core;
 
 import std;
 
