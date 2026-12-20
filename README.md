@@ -1,6 +1,6 @@
 # k-pqc-tls
 
-K2010 · 后量子传输密钥共享 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K2010 · 后量子传输密钥共享 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 TLS 1.3 后量子混合密钥共享：0x11EC (X25519MLKEM768) / 0x11EB (SecP256r1MLKEM768) / 0x11ED KeyShareEntry 线格式编解码、精确长度校验及抗降级保护。
 
@@ -11,7 +11,7 @@ TLS 1.3 后量子混合密钥共享：0x11EC (X25519MLKEM768) / 0x11EB (SecP256r
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import pqc_tls;`：
 
 ```sh
-k add kense-labs/k-pqc-tls --version "^0.1.0"
+k add kense-labs/k-pqc-tls --version "^0.1.1"
 k lock
 k audit
 ```

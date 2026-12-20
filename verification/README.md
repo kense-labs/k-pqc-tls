@@ -1,10 +1,10 @@
 # 有限域契约验证
 
-- 实现提交 `2b4d5b4abdb3087d8f4ba424279be9bc531e4db1`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
+- 实现提交 `72d706dddc0a5d259614e08f301b7246ac622ad8`，工具 `k v0.8.5 (runtime 05df1a2ae2ee)`
 - [端到端程序](../tests/e2e.k) 通过。验证范围为TLS 1.3 后量子混合密钥共享：0x11EC (X25519MLKEM768) / 0x11EB (SecP256r1MLKEM768) / 0x11ED KeyShareEntry 线格式编解码、精确长度校验及抗降级保护。
 - [独立判据及枚举](model.k) 生成 40 个观察值，期望为真的有 14 个，为假的有 26 个。
 - 输入边界为NamedGroup (0x001D/0x11EB/0x11EC/0x11ED/0x9999) x 角色 (0=Client/1=Server) x 长度模式 (0=准确/1=截断) x 策略 require_pqc (0..1) 共 40 组状态。
-- 契约文件 SHA-256 为 `d9d24df2ad2a81417c34b262a1ee72ebc425fd4a7f9ec9441166fb4d47b83db4`。
+- 契约文件 SHA-256 为 `c9f66df3b276746079a159109e9230f2f9aa01adb6ea523410125b821186d31b`。
 
 ## 结果
 
@@ -21,7 +21,7 @@ TLC 穷举前 N−1 和全部 N 个观察值。每个编号由 K 测试程序的
 
 ## 反例
 
-在临时副本把 `    if require_pqc && !core::is_hybrid_pqc(group) {` 改为 `    if require_pqc && core::is_hybrid_pqc(group) {` 后，第 1 号观察值出现反例。预期 0，实际 1，后置条件 0。模型中反转 Observed 判断也触发 ContractHolds 违规。原始源码未被更改。
+在临时副本把 `    if require_pqc && !pqc_tls_core::is_hybrid_pqc(group) {` 改为 `    if require_pqc && pqc_tls_core::is_hybrid_pqc(group) {` 后，第 1 号观察值出现反例。预期 0，实际 1，后置条件 0。模型中反转 Observed 判断也触发 ContractHolds 违规。原始源码未被更改。
 
 ## 复核
 
