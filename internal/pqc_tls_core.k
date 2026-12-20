@@ -17,11 +17,12 @@ fn is_hybrid_pqc(g: i64) -> bool {
 
 // Exact IETF TLS 1.3 KeyShareEntry key_exchange byte lengths
 fn expected_share_len(g: i64, is_server: bool) -> i64 {
-    if g == GROUP_X25519 { return 32; }
-    if g == GROUP_X25519_MLKEM768 { return if is_server { 1120 } else { 1216 }; }
-    if g == GROUP_SECP256R1_MLKEM768 { return if is_server { 1153 } else { 1249 }; }
-    if g == GROUP_SECP384R1_MLKEM1024 { return if is_server { 1665 } else { 1665 }; }
-    return 0;
+    var n: i64 = 0;
+    if g == GROUP_X25519 { n = 32; }
+    else if g == GROUP_X25519_MLKEM768 { n = if is_server { 1120 } else { 1216 }; }
+    else if g == GROUP_SECP256R1_MLKEM768 { n = if is_server { 1153 } else { 1249 }; }
+    else if g == GROUP_SECP384R1_MLKEM1024 { n = 1665; }
+    return n;
 }
 
 // Wire encode 4-byte TLS KeyShareEntry header: uint16 named_group || uint16 key_exchange_len (big-endian)
@@ -35,5 +36,5 @@ fn encode_header(group: i64, share_len: i64) -> u8[4] {
 }
 
 fn decode_u16_be(b0: u8, b1: u8) -> i64 {
-    return ((b0 as i64) << 8) | (b1 as i64);
+    return ((b0 as i64) << 8) | b1;
 }
