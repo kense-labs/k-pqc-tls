@@ -21,12 +21,12 @@ fn tls_diagnostic(rc: i64) -> const u8[:] {
     return "unknown tls pqc error";
 }
 
-fn encode_keyshare_header(group: i64, share_len: i64) -> u8[4] {
+inline fn encode_keyshare_header(group: i64, share_len: i64) -> u8[4] {
     return pqc_tls_core::encode_header(group, share_len);
 }
 
 // Parse wire KeyShareEntry header and negotiate with downgrade & length protection
-fn negotiate_keyshare(header: const u8[:], is_server_share: bool, require_pqc: bool) -> KeyShareResult {
+inline fn negotiate_keyshare(header: const u8[:], is_server_share: bool, require_pqc: bool) -> KeyShareResult {
     if header.len != 4 {
         return KeyShareResult { ok: false, rc: 1, .. };
     }
@@ -39,16 +39,17 @@ fn negotiate_keyshare(header: const u8[:], is_server_share: bool, require_pqc: b
         return KeyShareResult { ok: false, rc: 3, selected_group: group, is_pqc: false, .. };
     }
     let want_len = pqc_tls_core::expected_share_len(group, is_server_share);
+    let pqc = pqc_tls_core::is_hybrid_pqc(group);
     if offered_len != want_len {
-        return KeyShareResult { ok: false, rc: 4, selected_group: group, expected_len: want_len, is_pqc: pqc_tls_core::is_hybrid_pqc(group), .. };
+        return KeyShareResult { ok: false, rc: 4, selected_group: group, expected_len: want_len, is_pqc: pqc, .. };
     }
-    let enc = pqc_tls_core::encode_header(group, offered_len);
+    var enc: u8[4] = [header[0], header[1], header[2], header[3]];
     return KeyShareResult {
         ok:             true,
         rc:             0,
         selected_group: group,
         expected_len:   want_len,
         wire_header:    enc,
-        is_pqc:         pqc_tls_core::is_hybrid_pqc(group),
+        is_pqc:         pqc,
     };
 }
